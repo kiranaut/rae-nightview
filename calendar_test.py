@@ -2,9 +2,22 @@ import requests
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-url = "https://in-the-sky.org/newscalyear_ical.php?year=2026&maxdiff=7"
+url = "https://in-the-sky.org/newscalyear_ical.php"
+years = [2026, 2027]
 
-response = requests.get(url)
+calendar_data = []
+
+for year in years:
+    params = {
+        "year": year,
+        "maxdiff": 7
+    }
+
+    response = requests.get(url, params=params)
+
+    print(f"Year {year}: {response.status_code}")
+
+    calendar_data.append(response.text)
 
 print("Status code:", response.status_code) #checking request
 print("Content type:", response.headers.get("Content-Type"))
@@ -76,7 +89,7 @@ for event in event_list[:5]:
 
 now = datetime.now(ZoneInfo("Asia/Jakarta"))
 
-#focusing on future events
+#future events
 upcoming_events = []
 
 for event in event_list:
@@ -86,3 +99,13 @@ for event in event_list:
 print("\nUpcoming:", len(upcoming_events))
 
 print("\nCurrent - WIB:", now.strftime("%d %b %Y, %H:%M"))
+
+due_reminders = []
+
+for event in upcoming_events:
+    reminder_time = event["wib"] - timedelta(days=1)
+
+    if reminder_time <= now:
+        due_reminders.append(event)
+
+print("\nDue:", len(due_reminders))
